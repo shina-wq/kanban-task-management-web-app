@@ -5,6 +5,7 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { provideEffects } from '@ngrx/effects';
 import { provideState, provideStore } from '@ngrx/store';
@@ -28,6 +29,8 @@ export const appConfig: ApplicationConfig = {
         canceledNavigationResolution: 'computed',
       }),
     ),
+    // HttpClient for talking to the boards API (interceptors are added here later).
+    provideHttpClient(),
     // NgRx: the global store, with boards as its first feature.
     provideStore(),
     provideState(boardsFeature),

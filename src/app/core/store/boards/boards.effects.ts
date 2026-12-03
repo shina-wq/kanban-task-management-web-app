@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { Actions, ROOT_EFFECTS_INIT, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { catchError, exhaustMap, map, of, tap, withLatestFrom } from 'rxjs';
+import { BoardApiService } from '../../services/board-api.service';
 import { BoardStorage } from '../../services/board-storage.service';
 import { BoardsActions } from './boards.actions';
 import { selectBoards } from './boards.selectors';
@@ -21,13 +22,17 @@ export const init = createEffect(
   { functional: true },
 );
 
-/** Load → read storage → Load Success (or Load Failure). */
+/**
+ * Load → GET /boards → Load Success (or Load Failure).
+ * exhaustMap ignores repeat Loads while one is in flight. Boards load once; the store
+ * then acts as the cache, so changing pages never refetches.
+ */
 export const load = createEffect(
-  (actions$ = inject(Actions), storage = inject(BoardStorage)) =>
+  (actions$ = inject(Actions), api = inject(BoardApiService)) =>
     actions$.pipe(
       ofType(BoardsActions.load),
       exhaustMap(() =>
-        storage.load().pipe(
+        api.getAll().pipe(
           map((boards) => BoardsActions.loadSuccess({ boards })),
           catchError(() => of(BoardsActions.loadFailure({ error: 'Could not load your boards.' }))),
         ),

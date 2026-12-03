@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Board, BoardDraft, Task, TaskDraft, TaskLocation } from '../models/board.model';
 import { BoardsActions } from '../store/boards/boards.actions';
-import { selectBoards } from '../store/boards/boards.selectors';
+import { selectBoards, selectError, selectLoaded } from '../store/boards/boards.selectors';
 import { findBoard, findColumn, findTask } from '../utils/boards';
 import { createId, createSlug } from '../utils/id';
 
@@ -26,6 +26,10 @@ export class BoardService {
   private readonly store = inject(Store);
 
   readonly boards = this.store.selectSignal(selectBoards);
+  /** True once the first load has finished (successfully or not). */
+  readonly loaded = this.store.selectSignal(selectLoaded);
+  /** The load error message, or null. */
+  readonly error = this.store.selectSignal(selectError);
 
   // Queries
 

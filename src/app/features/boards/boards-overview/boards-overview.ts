@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { BoardService } from '../../../core/services/board.service';
 import { BoardCard } from '../board-card/board-card';
@@ -7,6 +7,9 @@ import { BoardCard } from '../board-card/board-card';
   selector: 'app-boards-overview',
   imports: [RouterLink, RouterOutlet, BoardCard],
   template: `
+    @if (isEmpty()) {
+      <p class="empty body-l">No boards yet. Create one to get started.</p>
+    }
     <ul class="grid">
       @for (board of boards(); track board.id) {
         <li><app-board-card [board]="board" /></li>
@@ -23,6 +26,11 @@ import { BoardCard } from '../board-card/board-card';
     :host {
       display: block;
       padding: 1.5rem 1rem;
+    }
+
+    .empty {
+      margin-bottom: 1.5rem;
+      color: var(--text-secondary);
     }
 
     .grid {
@@ -59,5 +67,11 @@ import { BoardCard } from '../board-card/board-card';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BoardsOverview {
-  protected readonly boards = inject(BoardService).boards;
+  private readonly boardService = inject(BoardService);
+
+  protected readonly boards = this.boardService.boards;
+  /** Loaded fine, but the server has no boards. */
+  protected readonly isEmpty = computed(
+    () => this.boardService.loaded() && !this.boardService.error() && this.boards().length === 0,
+  );
 }

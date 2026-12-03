@@ -1,10 +1,8 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { Board, Task } from '../../models/board.model';
 
-/**
- * Everything that can happen to boards, as events: "[Boards] Create Task" and so on.
- * Actions carry finished data (ids already created), so the reducer stays pure.
- */
+// All the events that can happen to boards, columns, tasks, and subtasks.
+// Actions.
 export const BoardsActions = createActionGroup({
   source: 'Boards',
   events: {
@@ -16,7 +14,6 @@ export const BoardsActions = createActionGroup({
 
     // Boards
     'Create Board': props<{ board: Board }>(),
-    /** Columns missing from `columns` are removed with their tasks. */
     'Update Board': props<{
       boardId: string;
       name: string;
@@ -26,11 +23,9 @@ export const BoardsActions = createActionGroup({
 
     // Tasks
     'Create Task': props<{ boardId: string; columnId: string; task: Task }>(),
-    /** Saves the task's fields; a new `columnId` moves it to the end of that column. */
     'Update Task': props<{ boardId: string; columnId: string; task: Task }>(),
     'Delete Task': props<{ boardId: string; taskId: string }>(),
     'Toggle Subtask': props<{ boardId: string; taskId: string; subtaskIndex: number }>(),
-    /** Moves a task to another column or position; no `toIndex` means the end. */
     'Move Task': props<{ boardId: string; taskId: string; toColumnId: string; toIndex?: number }>(),
   },
 });

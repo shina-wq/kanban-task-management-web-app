@@ -67,6 +67,8 @@ export class BoardForm implements OnInit, HasUnsavedChanges {
 
   // handles form validation, data preparation, saving, notifications, and navigation after saving.
   protected save(): void {
+    // Already saved, or a new board is still being created: ignore repeat clicks.
+    if (this.saved) return;
     const form = this.form();
     if (form.invalid) {
       form.control.markAllAsTouched();
@@ -85,9 +87,17 @@ export class BoardForm implements OnInit, HasUnsavedChanges {
       this.toast.success('Board updated');
       this.router.navigate(['/boards', boardId]);
     } else {
-      const board = this.boardService.createBoard(draft);
-      this.toast.success(`“${board.name}” board created`);
-      this.router.navigate(['/boards', board.id]);
+      // Wait for the server: it assigns the new board's id. On failure, keep the form open.
+      this.boardService.createBoard(draft).subscribe({
+        next: (board) => {
+          this.toast.success(`“${board.name}” board created`);
+          this.router.navigate(['/boards', board.id]);
+        },
+        error: () => {
+          this.saved = false;
+          this.toast.error('Could not create the board. Please try again.');
+        },
+      });
     }
   }
 

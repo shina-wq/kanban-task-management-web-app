@@ -1,10 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { Observable, tap } from 'rxjs';
 import { Board, BoardDraft, Task, TaskDraft, TaskLocation } from '../models/board.model';
 import { BoardsActions } from '../store/boards/boards.actions';
 import { selectBoards, selectError, selectLoaded } from '../store/boards/boards.selectors';
 import { findBoard, findColumn, findTask } from '../utils/boards';
-import { createId, createSlug } from '../utils/id';
+import { createId } from '../utils/id';
+import { BoardApiService, NewBoard } from './board-api.service';
 
 /** A change that can't be made, e.g. the task was deleted meanwhile. The message is for the user. */
 export class BoardError extends Error {
@@ -19,11 +21,12 @@ export function saveErrorMessage(error: unknown): string {
 /**
  * Facade over the NgRx boards store. Components read boards from here and call
  * methods; each method checks the request, then dispatches an action.
- * The store (reducer) changes the state; effects save it.
+ * The store (reducer) changes the state; effects save it to the API.
  */
 @Injectable({ providedIn: 'root' })
 export class BoardService {
   private readonly store = inject(Store);
+  private readonly api = inject(BoardApiService);
 
   readonly boards = this.store.selectSignal(selectBoards);
   /** True once the first load has finished (successfully or not). */
@@ -51,17 +54,18 @@ export class BoardService {
 
   // Boards
 
-  createBoard(draft: BoardDraft): Board {
-    const board: Board = {
-      id: createSlug(
-        draft.name,
-        this.boards().map((b) => b.id),
-      ),
+  /**
+   * Saves a new board on the server first (it assigns the id), then adds it to the store.
+   * Not optimistic, because the caller needs the new id to open the board.
+   */
+  createBoard(draft: BoardDraft): Observable<Board> {
+    const board: NewBoard = {
       name: draft.name.trim(),
       columns: draft.columns.map((c) => ({ id: createId(), name: c.name.trim(), tasks: [] })),
     };
-    this.store.dispatch(BoardsActions.createBoard({ board }));
-    return board;
+    return this.api
+      .create(board)
+      .pipe(tap((saved) => this.store.dispatch(BoardsActions.createBoard({ board: saved }))));
   }
 
   updateBoard(boardId: string, draft: BoardDraft): void {
@@ -115,11 +119,6 @@ export class BoardService {
   /** Moves a task to another column (status change) or position (drag and drop). */
   moveTask(boardId: string, taskId: string, toColumnId: string, toIndex?: number): void {
     this.store.dispatch(BoardsActions.moveTask({ boardId, taskId, toColumnId, toIndex }));
-  }
-
-  /** Restores the sample boards. */
-  reset(): void {
-    this.store.dispatch(BoardsActions.reset());
   }
 
   // Helpers

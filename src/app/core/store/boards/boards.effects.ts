@@ -1,14 +1,26 @@
 import { inject } from '@angular/core';
 import { Actions, ROOT_EFFECTS_INIT, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, exhaustMap, map, of, tap, withLatestFrom } from 'rxjs';
+import {
+  EMPTY,
+  Observable,
+  catchError,
+  concatMap,
+  exhaustMap,
+  map,
+  of,
+  tap,
+  withLatestFrom,
+} from 'rxjs';
+import { Board } from '../../models/board.model';
 import { BoardApiService } from '../../services/board-api.service';
-import { BoardStorage } from '../../services/board-storage.service';
+import { ToastService } from '../../services/toast.service';
+import { findBoard } from '../../utils/boards';
 import { BoardsActions } from './boards.actions';
 import { selectBoards } from './boards.selectors';
 
 /**
- * Side effects: work outside the store (reading and writing storage).
+ * Side effects: work outside the store (calling the boards API).
  * Each effect listens for actions and, when it has a result, dispatches a new action.
  */
 
@@ -41,12 +53,15 @@ export const load = createEffect(
   { functional: true },
 );
 
-/** After every change to boards, save the new state. Dispatches nothing. */
+/**
+ * Optimistic saving: the reducer has already changed the board on screen; this sends
+ * the change to the API. Deleting a board → DELETE; any other change → PUT the whole
+ * board (tasks live inside it). concatMap sends one request at a time, in order.
+ */
 export const save = createEffect(
-  (actions$ = inject(Actions), store = inject(Store), storage = inject(BoardStorage)) =>
+  (actions$ = inject(Actions), store = inject(Store), api = inject(BoardApiService)) =>
     actions$.pipe(
       ofType(
-        BoardsActions.createBoard,
         BoardsActions.updateBoard,
         BoardsActions.deleteBoard,
         BoardsActions.createTask,
@@ -56,18 +71,36 @@ export const save = createEffect(
         BoardsActions.moveTask,
       ),
       withLatestFrom(store.select(selectBoards)),
-      tap(([, boards]) => storage.save(boards)),
+      concatMap(([action, boards]) =>
+        saveRequest(api, action, boards).pipe(
+          map(() => BoardsActions.saveSuccess()),
+          catchError(() =>
+            of(BoardsActions.saveFailure({ error: 'Could not save your changes.' })),
+          ),
+        ),
+      ),
     ),
-  { functional: true, dispatch: false },
+  { functional: true },
 );
 
-/** Reset → forget saved boards → Load (which now returns the samples). */
-export const reset = createEffect(
-  (actions$ = inject(Actions), storage = inject(BoardStorage)) =>
+/** Save failed → tell the user, then reload so the screen matches the server again. */
+export const saveFailure = createEffect(
+  (actions$ = inject(Actions), toast = inject(ToastService)) =>
     actions$.pipe(
-      ofType(BoardsActions.reset),
-      tap(() => storage.clear()),
+      ofType(BoardsActions.saveFailure),
+      tap(({ error }) => toast.error(error)),
       map(() => BoardsActions.load()),
     ),
   { functional: true },
 );
+
+/** The API request for one change. */
+function saveRequest(
+  api: BoardApiService,
+  action: { type: string; boardId: string },
+  boards: Board[],
+): Observable<unknown> {
+  if (action.type === BoardsActions.deleteBoard.type) return api.delete(action.boardId);
+  const board = findBoard(boards, action.boardId);
+  return board ? api.update(board) : EMPTY;
+}

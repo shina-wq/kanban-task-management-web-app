@@ -29,10 +29,15 @@ export class BoardService {
   private readonly api = inject(BoardApiService);
 
   readonly boards = this.store.selectSignal(selectBoards);
-  /** True once the first load has finished (successfully or not). */
+  /** True once boards have loaded successfully. */
   readonly loaded = this.store.selectSignal(selectLoaded);
-  /** The load error message, or null. */
+  /** Why the last load failed, or null. */
   readonly error = this.store.selectSignal(selectError);
+
+  /** Loads (or reloads) boards from the API, e.g. after a failed load. */
+  load(): void {
+    this.store.dispatch(BoardsActions.load());
+  }
 
   // Queries
 

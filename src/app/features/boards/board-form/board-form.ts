@@ -93,9 +93,9 @@ export class BoardForm implements OnInit, HasUnsavedChanges {
           this.toast.success(`“${board.name}” board created`);
           this.router.navigate(['/boards', board.id]);
         },
-        error: () => {
+        error: (error: Error) => {
           this.saved = false;
-          this.toast.error('Could not create the board. Please try again.');
+          this.toast.error(error.message);
         },
       });
     }

@@ -5,8 +5,9 @@ import { BoardsActions } from './boards.actions';
 
 export interface BoardsState {
   boards: Board[];
-  /** False until the first load finishes (successfully or not). */
+  /** False until boards have loaded successfully. Guards wait for it. */
   loaded: boolean;
+  /** Why the last load failed, or null. */
   error: string | null;
 }
 
@@ -49,7 +50,10 @@ export const boardsFeature = createFeature({
       loaded: true,
       error: null,
     })),
-    on(BoardsActions.loadFailure, (state, { error }) => ({ ...state, loaded: true, error })),
+    // Retrying clears the old error so the loading indicator shows again.
+    on(BoardsActions.load, (state) => ({ ...state, error: null })),
+    // `loaded` stays as it was: guards keep waiting until a retry succeeds.
+    on(BoardsActions.loadFailure, (state, { error }) => ({ ...state, error })),
 
     on(BoardsActions.createBoard, (state, { board }) =>
       changeBoards(state, (boards) => boards.push(board)),

@@ -46,7 +46,8 @@ export const load = createEffect(
       exhaustMap(() =>
         api.getAll().pipe(
           map((boards) => BoardsActions.loadSuccess({ boards })),
-          catchError(() => of(BoardsActions.loadFailure({ error: 'Could not load your boards.' }))),
+          // The error interceptor has already turned the failure into a friendly message.
+          catchError((error: Error) => of(BoardsActions.loadFailure({ error: error.message }))),
         ),
       ),
     ),
@@ -74,9 +75,7 @@ export const save = createEffect(
       concatMap(([action, boards]) =>
         saveRequest(api, action, boards).pipe(
           map(() => BoardsActions.saveSuccess()),
-          catchError(() =>
-            of(BoardsActions.saveFailure({ error: 'Could not save your changes.' })),
-          ),
+          catchError((error: Error) => of(BoardsActions.saveFailure({ error: error.message }))),
         ),
       ),
     ),

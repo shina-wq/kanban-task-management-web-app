@@ -5,12 +5,14 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withRouterConfig } from '@angular/router';
 import { provideEffects } from '@ngrx/effects';
 import { provideState, provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { routes } from './app.routes';
+import { apiErrorInterceptor } from './core/interceptors/api-error.interceptor';
+import { apiHeadersInterceptor } from './core/interceptors/api-headers.interceptor';
 import { ThemeService } from './core/services/theme.service';
 import * as boardsEffects from './core/store/boards/boards.effects';
 import { boardsFeature } from './core/store/boards/boards.reducer';
@@ -29,8 +31,9 @@ export const appConfig: ApplicationConfig = {
         canceledNavigationResolution: 'computed',
       }),
     ),
-    // HttpClient for talking to the boards API (interceptors are added here later).
-    provideHttpClient(),
+    // HttpClient for the boards API. Interceptors run in order on each request:
+    // add headers, then turn any error into a user-friendly message.
+    provideHttpClient(withInterceptors([apiHeadersInterceptor, apiErrorInterceptor])),
     // NgRx: the global store, with boards as its first feature.
     provideStore(),
     provideState(boardsFeature),

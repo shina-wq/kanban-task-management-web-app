@@ -10,6 +10,7 @@ export type IconName =
   | 'ellipsis'
   | 'log-out'
   | 'logo-mark'
+  | 'monitor'
   | 'moon'
   | 'plus'
   | 'search'

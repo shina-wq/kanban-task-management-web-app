@@ -29,12 +29,15 @@
         <nav aria-label="Boards">
           <app-board-nav (navigate)="mobileNavOpen.set(false)" />
         </nav>
-        <app-theme-toggle />
 
         <div class="account">
           <div class="profile">
             <span class="avatar" aria-hidden="true">{{ userName().charAt(0) }}</span>
             <span class="profile-name">{{ userName() | capitalizeWords }}</span>
+          </div>
+          <div class="theme-row">
+            <span>Theme</span>
+            <app-theme-toggle />
           </div>
           <a
             class="nav-item"

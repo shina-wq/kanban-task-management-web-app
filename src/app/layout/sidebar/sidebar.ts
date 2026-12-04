@@ -1,22 +1,20 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AccountMenu } from '../account-menu/account-menu';
 import { BoardNav } from '../board-nav/board-nav';
-import { ThemeToggle } from '../theme-toggle/theme-toggle';
 
 /**
  * Persistent sidebar (tablet and desktop): board links on top;
- * the theme toggle and the account menu at the bottom.
+ * the account menu (with the theme picker) at the bottom.
  */
 @Component({
   selector: 'app-sidebar',
-  imports: [AccountMenu, BoardNav, ThemeToggle],
+  imports: [AccountMenu, BoardNav],
   template: `
     <nav aria-label="Boards">
       <app-board-nav />
     </nav>
 
     <div class="footer">
-      <app-theme-toggle />
       <app-account-menu />
     </div>
   `,

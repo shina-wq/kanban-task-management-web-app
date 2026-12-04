@@ -92,8 +92,15 @@
   box-shadow: var(--shadow-popover);
 }
 
-.mobile-nav app-theme-toggle {
-  margin: 1rem 1rem 0;
+.theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0.75rem 0.25rem;
+  padding: 0 0 0 0.875rem;
+  font-size: 0.875rem;
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
 }
 
 /* Account section, under the theme toggle and set apart by a line. */

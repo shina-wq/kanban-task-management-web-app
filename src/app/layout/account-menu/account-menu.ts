@@ -4,14 +4,15 @@ import { AuthService } from '../../core/services/auth.service';
 import { ClickOutside } from '../../shared/directives/click-outside.directive';
 import { Icon } from '../../shared/icon/icon';
 import { CapitalizeWordsPipe } from '../../shared/pipes/capitalize-words.pipe';
+import { ThemeToggle } from '../theme-toggle/theme-toggle';
 
 /**
  * The signed-in user at the bottom of the sidebar. Clicking it opens a small
- * menu upward, so it never covers the board links: Settings, then Log Out.
+ * menu upward, so it never covers the board links: theme, Settings, then Log Out.
  */
 @Component({
   selector: 'app-account-menu',
-  imports: [RouterLink, ClickOutside, Icon, CapitalizeWordsPipe],
+  imports: [RouterLink, ClickOutside, Icon, CapitalizeWordsPipe, ThemeToggle],
   template: `
     <div class="wrap" (appClickOutside)="open.set(false)">
       @if (open()) {
@@ -21,6 +22,11 @@ import { CapitalizeWordsPipe } from '../../shared/pipes/capitalize-words.pipe';
             <span class="profile-name">{{ name() | capitalizeWords }}</span>
           </div>
           <div class="divider" role="separator"></div>
+          <!-- Picking a theme keeps the menu open, so the change can be seen. -->
+          <div class="theme-row" (click)="$event.stopPropagation()">
+            <span>Theme</span>
+            <app-theme-toggle />
+          </div>
           <a class="menu-item" role="menuitem" routerLink="/settings">
             <app-icon name="settings" />
             Settings
@@ -117,6 +123,16 @@ import { CapitalizeWordsPipe } from '../../shared/pipes/capitalize-words.pipe';
       color: var(--text-primary);
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .theme-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.25rem 0.25rem 0.25rem 0.625rem;
+      font-size: 0.8125rem;
+      color: var(--text-primary);
     }
 
     .divider {

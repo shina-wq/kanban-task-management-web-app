@@ -5,7 +5,6 @@ import { BoardsActions } from './boards.actions';
 
 export interface BoardsState {
   boards: Board[];
-  /** False until the first load finishes (successfully or not). */
   loaded: boolean;
   error: string | null;
 }
@@ -16,17 +15,14 @@ const initialState: BoardsState = {
   error: null,
 };
 
-/**
- * Returns a new state with `change` applied to a copy of the boards.
- * The current state is never touched, which keeps the reducer pure.
- */
+// Clones the boards array, applies a change to it, and returns a new state with the updated boards.
 function changeBoards(state: BoardsState, change: (boards: Board[]) => void): BoardsState {
   const boards = structuredClone(state.boards);
   change(boards);
   return { ...state, boards };
 }
 
-/** Removes a task from whichever column holds it and returns it. */
+// Removes a task from whichever column holds it and returns it.
 function removeTask(boards: Board[], boardId: string, taskId: string): Task | undefined {
   const found = findTask(boards, boardId, taskId);
   if (!found) return undefined;
@@ -34,10 +30,7 @@ function removeTask(boards: Board[], boardId: string, taskId: string): Task | un
   return found.task;
 }
 
-/**
- * The boards feature: its reducer, plus `selectBoards`, `selectLoaded` and
- * `selectError` selectors that createFeature generates for each state property.
- */
+// create feature from reducer and initial state, and export it for use in the app module
 export const boardsFeature = createFeature({
   name: 'boards',
   reducer: createReducer(

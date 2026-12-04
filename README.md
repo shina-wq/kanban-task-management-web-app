@@ -30,10 +30,13 @@ npm start
 
 Then open http://localhost:4200.
 
-| Command         | Description                       |
-| --------------- | --------------------------------- |
-| `npm start`     | Start the dev server              |
-| `npm run build` | Build for production into `dist/` |
+| Command                 | Description                           |
+| ----------------------- | ------------------------------------- |
+| `npm start`             | Start the dev server                  |
+| `npm run build`         | Build for production into `dist/`     |
+| `npm test`              | Run all tests once                    |
+| `npm run test:watch`    | Re-run affected tests on every save   |
+| `npm run test:coverage` | Run tests and write a coverage report |
 
 ## Tech stack
 
@@ -45,6 +48,7 @@ Then open http://localhost:4200.
 - **Angular Router:** lazy loading, guards, and route params bound as component inputs
 - **Angular CDK:** drag and drop
 - **CSS:** plain CSS with custom properties for theming, no UI library
+- **[Jest](https://jestjs.io) + [jest-preset-angular](https://thymikee.github.io/jest-preset-angular/):** unit and integration tests with Angular's TestBed
 
 ## How it works
 
@@ -90,15 +94,68 @@ The API base URL lives in `src/environments/`:
 
 After seeding, don't edit the resource's schema or data count in the MockAPI dashboard: it replaces your data with generated records.
 
+## Testing
+
+Tests use **Jest** with **jest-preset-angular**, in a jsdom browser environment, without zone.js (like the app).
+
+```bash
+npm test                # run everything once
+npm run test:watch      # re-run affected tests while you work
+npm run test:coverage   # run everything and measure coverage
+npx jest task-card      # run only the specs whose path matches "task-card"
+```
+
+### What is tested
+
+| Kind            | What it checks                                                        | Examples                                                                      |
+| --------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **Unit**        | One piece on its own; its dependencies are mocked                     | `TaskCard`, `TaskForm`, `BoardService`, `FormatDatePipe`, reducer, validators |
+| **Async**       | Timers and Observables, without real waiting                          | `ToastService` (Jest fake timers), board effects (`async`/`await`)            |
+| **Integration** | Several real parts working together; only the HTTP layer is mocked    | `board-detail.integration.spec.ts`: API → effects → store → service → screen  |
+| **E2E**         | The whole app in a real browser against the real API (not set up yet) | Would use a tool like Playwright or Cypress                                   |
+
+How dependencies are replaced:
+
+- **Services:** a plain object with `jest.fn()` methods and signals, passed with `{ provide: X, useValue: mock }`
+- **Store:** `provideMockStore` from `@ngrx/store/testing`, or the real store in integration tests
+- **HTTP:** `provideHttpClientTesting()` and `HttpTestingController`, so no request leaves the test
+
+### Coverage
+
+`npm run test:coverage` prints a summary and writes an HTML report to `coverage/lcov-report/index.html`. It fails if coverage drops below the thresholds in `jest.config.js`:
+
+| Code                                                 | Statements / branches / functions / lines |
+| ---------------------------------------------------- | ----------------------------------------- |
+| `core/store`, `core/interceptors`, `core/validators` | 90 / 80 / 90 / 90 %                       |
+| Everything else                                      | 30 / 25 / 40 / 30 % (a floor, not a goal) |
+
+The core logic every feature relies on is held high. The floor for the rest stops coverage from slipping. A coverage number shows which code ran, not that it was checked, so each test still needs a meaningful `expect`.
+
+### Conventions
+
+- **One spec per file, next to it:** `task-card.ts` → `task-card.spec.ts`. Integration tests end in `.integration.spec.ts`.
+- **Names read as sentences:** `describe('TaskCard')` + `it('shows how many subtasks are done')`.
+- **Test behaviour, not internals:** set inputs, click and type like a user, then check the screen, outputs and service calls. Don't read private fields.
+- **Arrange, act, assert:** set up, do one thing, check the result. Shared setup goes in `beforeEach`.
+- **Small test data:** builders in `src/testing/test-data.ts` (`makeTask({ title: 'X' })`) set only what a test cares about.
+- **Write tests with the feature:** a new component, service or bug fix comes with its spec in the same change. For a bug, write the failing test first.
+- **Type errors:** `npm test` only transpiles specs, for speed. Your editor shows type errors, or run `npx tsc -p tsconfig.spec.json --noEmit`.
+
+### In CI
+
+The same commands run in a pipeline (e.g. GitHub Actions) on every push and pull request: `npm ci`, then `npm run test:coverage`. A failing test or a coverage drop fails the build, so a broken change can't be merged or deployed.
+
 ## Project structure
 
 ```
 src/app/
 ├── core/       # Models, services (incl. API), interceptors, NgRx store, utils, validators
-├── shared/     # Reusable UI: modal, menu, icon, due date
+├── shared/     # Reusable UI: modal, menu, icon, due date, format-date pipe
 ├── layout/     # Header, sidebar, search, toasts, loading status
 └── features/   # Login, boards and tasks, settings, not found
 src/environments/  # API base URL for dev and production
+src/testing/       # Shared test data builders
+*.spec.ts          # Tests, next to the file they test
 ```
 
 ## Branches
@@ -109,6 +166,7 @@ src/environments/  # API base URL for dev and production
 | `lab-13-forms`            | Reactive task form, custom validators, due dates                          |
 | `lab-16-state-management` | NgRx store (actions, reducer, effects, selectors), RxJS theme state       |
 | `lab-17-http-apis`        | REST API via HttpClient, interceptors, loading/error states, environments |
+| `lab-18-testing`          | Jest unit, async and integration tests, coverage thresholds, snapshots    |
 
 ## Deployment
 

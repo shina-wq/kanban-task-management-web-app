@@ -59,6 +59,24 @@ describe('TaskCard', () => {
     expect(element.querySelector('a')?.getAttribute('href')).toBe('/tasks/abc');
   });
 
+  // Snapshot: the first run saves the rendered HTML in __snapshots__/; later runs fail if it
+  // changes. Review the diff: if the change is intended, update it with `npx jest -u`.
+  it('renders the same markup as before (snapshot)', async () => {
+    await render(
+      makeTask({
+        id: 't1',
+        title: 'Build UI',
+        subtasks: [
+          { title: 'Header', isCompleted: true },
+          { title: 'Cards', isCompleted: false },
+        ],
+        dueDate: '2099-01-15', // Far in the future, so the snapshot never turns "overdue".
+      }),
+    );
+
+    expect(element).toMatchSnapshot();
+  });
+
   it('updates when the task input changes', async () => {
     await render(makeTask({ title: 'Old title' }));
     await render(makeTask({ title: 'New title', subtasks: [{ title: 'A', isCompleted: true }] }));

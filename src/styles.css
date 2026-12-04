@@ -58,6 +58,7 @@
   --border: #e6e7ea;
   --bg-secondary-button: rgb(99 95 199 / 10%);
   --bg-secondary-button-hover: rgb(99 95 199 / 18%);
+  --bg-nav-active: rgb(99 95 199 / 10%);
   --bg-subtask: #f3f4f6;
   --bg-new-column: transparent;
   --bg-lane: #f1f2f4;
@@ -80,6 +81,7 @@
   --border: #27272b;
   --bg-secondary-button: rgb(255 255 255 / 7%);
   --bg-secondary-button-hover: rgb(255 255 255 / 12%);
+  --bg-nav-active: rgb(99 95 199 / 22%);
   --bg-subtask: #111113;
   --bg-new-column: transparent;
   --bg-lane: #161618;
@@ -283,7 +285,7 @@ fieldset {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  height: 2.5rem;
+  height: 2.25rem;
   margin: 0 0.75rem 0.125rem;
   padding: 0 0.875rem;
   border-radius: var(--radius-sm);
@@ -301,9 +303,10 @@ fieldset {
   color: var(--text-primary);
 }
 
+/* Current page: a soft tint, not a solid block. */
 .nav-item.active {
-  background-color: var(--color-purple);
-  color: var(--color-white);
+  background-color: var(--bg-nav-active);
+  color: var(--text-accent);
   font-weight: 600;
 }
 
@@ -320,10 +323,35 @@ fieldset {
 }
 
 /* ==========================================================================
+   Avatar: the user's initial in a circle (account menu, mobile dropdown)
+   ========================================================================== */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background-color: var(--color-purple);
+  font-size: 0.75rem;
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  color: var(--color-white);
+}
+
+.avatar-lg {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 0.9375rem;
+}
+
+/* ==========================================================================
    Options menu items (projected into <app-menu>)
    ========================================================================== */
 .menu-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
   width: 100%;
   padding: 0.5rem 0.625rem;
   border-radius: var(--radius-sm);
@@ -340,6 +368,13 @@ fieldset {
 .menu-item:focus-visible {
   background-color: var(--bg-hover);
   outline: none;
+}
+
+.menu-item .icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-secondary);
 }
 
 .menu-item.danger {

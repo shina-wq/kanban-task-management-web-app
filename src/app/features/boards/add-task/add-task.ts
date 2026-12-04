@@ -48,17 +48,29 @@ export class AddTask implements HasUnsavedChanges {
     () => this.boardService.getBoard(this.boardId())?.columns ?? [],
   );
 
-  /** A new task starts with two empty subtasks in the first column. */
-  protected readonly initialValue = computed<TaskDraft>(() => ({
-    title: '',
-    description: '',
-    subtasks: [
-      { title: '', isCompleted: false },
-      { title: '', isCompleted: false },
-    ],
-    columnId: this.statuses()[0]?.id ?? '',
-    dueDate: '',
-  }));
+  /**
+   * The column whose "+" button opened this form, sent as navigation state.
+   * Read while the navigation is still running; absent after a page reload.
+   */
+  private readonly requestedColumnId: unknown =
+    this.router.currentNavigation()?.extras.state?.['columnId'];
+
+  /** A new task starts with two empty subtasks, in the chosen column (or else the first). */
+  protected readonly initialValue = computed<TaskDraft>(() => {
+    const columns = this.statuses();
+    const chosen = columns.find((column) => column.id === this.requestedColumnId);
+
+    return {
+      title: '',
+      description: '',
+      subtasks: [
+        { title: '', isCompleted: false },
+        { title: '', isCompleted: false },
+      ],
+      columnId: (chosen ?? columns[0])?.id ?? '',
+      dueDate: '',
+    };
+  });
 
   /** Saves the task. On failure, explain why and keep the modal open with the user's input. */
   protected create(draft: TaskDraft): void {

@@ -1,45 +1,59 @@
 <a
-  class="heading-s all-boards"
+  class="nav-item"
   routerLink="/boards"
   routerLinkActive="active"
   [routerLinkActiveOptions]="{ exact: true }"
   ariaCurrentWhenActive="page"
   (click)="navigate.emit()"
 >
-  All boards ({{ boards().length }})
+  <app-icon name="home" />
+  Home
 </a>
 
-<ul>
-  @for (board of boards(); track board.id) {
+<!-- The Boards group: icon and name on the left, the fold arrow (sidebar only) on the right. -->
+@if (collapsible()) {
+  <button
+    type="button"
+    class="nav-item group"
+    aria-controls="sidebar-boards"
+    [attr.aria-expanded]="expanded()"
+    (click)="toggle()"
+  >
+    <app-icon name="kanban" />
+    <span class="group-name">Boards</span>
+    <span class="count">{{ boards().length }}</span>
+    <app-icon name="chevron-down" class="chevron" [class.closed]="!expanded()" />
+  </button>
+} @else {
+  <div class="nav-item group">
+    <app-icon name="kanban" />
+    <span class="group-name">Boards</span>
+    <span class="count">{{ boards().length }}</span>
+  </div>
+}
+
+<ul class="children" [attr.id]="collapsible() ? 'sidebar-boards' : null">
+  @for (item of shown(); track item.board.id) {
     <li>
       <a
         class="nav-item"
-        [routerLink]="['/boards', board.id]"
+        [routerLink]="['/boards', item.board.id]"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
         (click)="navigate.emit()"
       >
-        <app-icon name="board" />
-        <span class="name">{{ board.name }}</span>
+        <span class="swatch" [style.background-color]="item.color"></span>
+        <span class="name">{{ item.board.name }}</span>
       </a>
     </li>
   }
-  <li class="create-row">
-    <a class="btn btn-secondary create" routerLink="/boards/new" (click)="navigate.emit()">
-      <app-icon name="plus" />
-      Create New Board
-    </a>
-  </li>
-  <li>
-    <a
-      class="nav-item"
-      routerLink="/settings"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      (click)="navigate.emit()"
-    >
-      <app-icon name="settings" />
-      Settings
-    </a>
-  </li>
+
+  @if (!collapsible() || expanded()) {
+    <li>
+      <a class="nav-item new-board" routerLink="/boards/new" (click)="navigate.emit()">
+        <app-icon name="plus" />
+        New board
+      </a>
+    </li>
+  }
 </ul>

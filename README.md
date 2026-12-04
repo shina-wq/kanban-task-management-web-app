@@ -107,12 +107,12 @@ npx jest task-card      # run only the specs whose path matches "task-card"
 
 ### What is tested
 
-| Kind            | What it checks                                                        | Examples                                                                      |
-| --------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| **Unit**        | One piece on its own; its dependencies are mocked                     | `TaskCard`, `TaskForm`, `BoardService`, `FormatDatePipe`, reducer, validators |
-| **Async**       | Timers and Observables, without real waiting                          | `ToastService` (Jest fake timers), board effects (`async`/`await`)            |
-| **Integration** | Several real parts working together; only the HTTP layer is mocked    | `board-detail.integration.spec.ts`: API → effects → store → service → screen  |
-| **E2E**         | The whole app in a real browser against the real API (not set up yet) | Would use a tool like Playwright or Cypress                                   |
+| Kind            | What it checks                                                        | Examples                                                                                    |
+| --------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Unit**        | One piece on its own; its dependencies are mocked                     | `TaskCard`, `TaskForm`, `BoardService`, `FormatDatePipe`, reducer, validators, board guards |
+| **Async**       | Timers and Observables, without real waiting                          | `ToastService` (Jest fake timers), board effects (`async`/`await`)                          |
+| **Integration** | Several real parts working together; only the HTTP layer is mocked    | `board-detail.integration.spec.ts`: API → effects → store → service → screen                |
+| **E2E**         | The whole app in a real browser against the real API (not set up yet) | Would use a tool like Playwright or Cypress                                                 |
 
 How dependencies are replaced:
 

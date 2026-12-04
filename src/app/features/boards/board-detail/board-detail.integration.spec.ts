@@ -111,6 +111,22 @@ describe('BoardDetail (integration)', () => {
     expect(element.querySelector('.search-note')?.textContent).toContain('Showing 1 of 3 tasks');
   });
 
+  it('shows no task when nothing matches the search', async () => {
+    fixture.componentRef.setInput('search', 'xyz');
+    await fixture.whenStable();
+
+    expect(screen()).toEqual({ Todo: [], Done: [] });
+    expect(element.querySelector('.search-note')?.textContent).toContain('Showing 0 of 3 tasks');
+  });
+
+  it('treats a search of only spaces as no search', async () => {
+    fixture.componentRef.setInput('search', '   ');
+    await fixture.whenStable();
+
+    expect(screen()).toEqual({ Todo: ['Design', 'Build'], Done: ['Plan'] });
+    expect(element.querySelector('.search-note')).toBeNull();
+  });
+
   it('shows an error and reloads from the server when a save fails', async () => {
     api.update.mockReturnValue(throwError(() => new Error('The server had a problem.')));
 

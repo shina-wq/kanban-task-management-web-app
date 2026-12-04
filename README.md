@@ -122,7 +122,7 @@ How dependencies are replaced:
 
 ### Coverage
 
-`npm run test:coverage` prints a summary and writes an HTML report to `coverage/lcov-report/index.html`. Currently about **80%** of statements, branches and lines, and 88% of functions, are covered. Route tables and `app.config.ts` are left out: they are setup, with no logic to test.
+`npm run test:coverage` prints a summary and writes an HTML report to `coverage/lcov-report/index.html`. Currently about **84%** of statements, branches and lines, and 92% of functions, are covered. Route tables and `app.config.ts` are left out: they are setup, with no logic to test.
 
 The run fails if coverage drops below the thresholds in `jest.config.js`:
 
@@ -131,7 +131,7 @@ The run fails if coverage drops below the thresholds in `jest.config.js`:
 | `core/store`, `core/interceptors`, `core/validators` | 90 / 80 / 90 / 90 %                       |
 | Everything else                                      | 70 / 70 / 80 / 70 %                       |
 
-The core logic every feature relies on is held highest; the rest has a floor a little under today's numbers, so coverage can't slip. Not tested on purpose: simple layout pieces (header, sidebar, settings, login, search), which mostly display data. A coverage number shows which code ran, not that it was checked, so each test still needs a meaningful `expect`.
+The core logic every feature relies on is held highest; the rest has a floor a little under today's numbers, so coverage can't slip. Not tested on purpose: simple layout pieces (header, sidebar, settings), which mostly display data. A coverage number shows which code ran, not that it was checked, so each test still needs a meaningful `expect`.
 
 ### Conventions
 

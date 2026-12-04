@@ -36,8 +36,8 @@
 }
 
 .create app-icon {
-  width: 0.625rem;
-  height: 0.625rem;
+  width: 0.875rem;
+  height: 0.875rem;
 }
 
 @media (min-width: 1200px) {

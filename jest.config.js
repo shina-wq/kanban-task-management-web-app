@@ -9,11 +9,17 @@ module.exports = {
   testEnvironment: '<rootDir>/jest.environment.js',
   setupFilesAfterEnv: ['<rootDir>/setup-jest.ts'],
   testMatch: ['<rootDir>/src/**/*.spec.ts'],
-  collectCoverageFrom: ['src/app/**/*.ts', '!src/app/**/*.spec.ts'],
+  collectCoverageFrom: [
+    'src/app/**/*.ts',
+    '!src/app/**/*.spec.ts',
+    // Setup with no logic to test: providers and route tables.
+    '!src/app/app.config.ts',
+    '!src/app/**/*.routes.ts',
+  ],
   // `npm run test:coverage` fails if coverage drops below these (%).
   coverageThreshold: {
-    // Everything outside the folders below: a floor just under today's numbers.
-    global: { statements: 30, branches: 25, functions: 40, lines: 30 },
+    // Everything outside the folders below: a floor a little under today's numbers.
+    global: { statements: 70, branches: 70, functions: 80, lines: 70 },
     './src/app/core/store/': CORE,
     './src/app/core/interceptors/': CORE,
     './src/app/core/validators/': CORE,

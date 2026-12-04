@@ -107,12 +107,12 @@ npx jest task-card      # run only the specs whose path matches "task-card"
 
 ### What is tested
 
-| Kind            | What it checks                                                        | Examples                                                                                    |
-| --------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **Unit**        | One piece on its own; its dependencies are mocked                     | `TaskCard`, `TaskForm`, `BoardService`, `FormatDatePipe`, reducer, validators, board guards |
-| **Async**       | Timers and Observables, without real waiting                          | `ToastService` (Jest fake timers), board effects (`async`/`await`)                          |
-| **Integration** | Several real parts working together; only the HTTP layer is mocked    | `board-detail.integration.spec.ts`: API → effects → store → service → screen                |
-| **E2E**         | The whole app in a real browser against the real API (not set up yet) | Would use a tool like Playwright or Cypress                                                 |
+| Kind            | What it checks                                                        | Examples                                                                                                               |
+| --------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Unit**        | One piece on its own; its dependencies are mocked                     | `TaskCard`, `TaskForm`, task and board pages, `BoardService`, `FormatDatePipe`, reducer, auto-move, validators, guards |
+| **Async**       | Timers and Observables, without real waiting                          | `ToastService` (Jest fake timers), board effects (`async`/`await`)                                                     |
+| **Integration** | Several real parts working together; only the HTTP layer is mocked    | `board-detail.integration.spec.ts`: API → effects → store → service → screen                                           |
+| **E2E**         | The whole app in a real browser against the real API (not set up yet) | Would use a tool like Playwright or Cypress                                                                            |
 
 How dependencies are replaced:
 
@@ -122,14 +122,16 @@ How dependencies are replaced:
 
 ### Coverage
 
-`npm run test:coverage` prints a summary and writes an HTML report to `coverage/lcov-report/index.html`. It fails if coverage drops below the thresholds in `jest.config.js`:
+`npm run test:coverage` prints a summary and writes an HTML report to `coverage/lcov-report/index.html`. Currently about **80%** of statements, branches and lines, and 88% of functions, are covered. Route tables and `app.config.ts` are left out: they are setup, with no logic to test.
+
+The run fails if coverage drops below the thresholds in `jest.config.js`:
 
 | Code                                                 | Statements / branches / functions / lines |
 | ---------------------------------------------------- | ----------------------------------------- |
 | `core/store`, `core/interceptors`, `core/validators` | 90 / 80 / 90 / 90 %                       |
-| Everything else                                      | 30 / 25 / 40 / 30 % (a floor, not a goal) |
+| Everything else                                      | 70 / 70 / 80 / 70 %                       |
 
-The core logic every feature relies on is held high. The floor for the rest stops coverage from slipping. A coverage number shows which code ran, not that it was checked, so each test still needs a meaningful `expect`.
+The core logic every feature relies on is held highest; the rest has a floor a little under today's numbers, so coverage can't slip. Not tested on purpose: simple layout pieces (header, sidebar, settings, login, search), which mostly display data. A coverage number shows which code ran, not that it was checked, so each test still needs a meaningful `expect`.
 
 ### Conventions
 

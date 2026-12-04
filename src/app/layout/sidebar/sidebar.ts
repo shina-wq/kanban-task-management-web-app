@@ -11,7 +11,7 @@ import { BoardNav } from '../board-nav/board-nav';
   imports: [AccountMenu, BoardNav],
   template: `
     <nav aria-label="Boards">
-      <app-board-nav />
+      <app-board-nav collapsible />
     </nav>
 
     <div class="footer">

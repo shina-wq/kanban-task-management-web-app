@@ -30,6 +30,27 @@
           <app-board-nav (navigate)="mobileNavOpen.set(false)" />
         </nav>
         <app-theme-toggle />
+
+        <div class="account">
+          <div class="profile">
+            <span class="avatar" aria-hidden="true">{{ userName().charAt(0) }}</span>
+            <span class="profile-name">{{ userName() | capitalizeWords }}</span>
+          </div>
+          <a
+            class="nav-item"
+            routerLink="/settings"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="mobileNavOpen.set(false)"
+          >
+            <app-icon name="settings" />
+            Settings
+          </a>
+          <button type="button" class="nav-item log-out" (click)="logout()">
+            <app-icon name="log-out" />
+            Log Out
+          </button>
+        </div>
       </div>
     }
   </div>

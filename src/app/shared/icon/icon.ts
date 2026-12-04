@@ -8,6 +8,7 @@ export type IconName =
   | 'chevron-up'
   | 'cross'
   | 'ellipsis'
+  | 'log-out'
   | 'logo-mark'
   | 'moon'
   | 'plus'

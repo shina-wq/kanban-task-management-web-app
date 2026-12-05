@@ -92,8 +92,41 @@
   box-shadow: var(--shadow-popover);
 }
 
-.mobile-nav app-theme-toggle {
-  margin: 1rem 1rem 0;
+.theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0.75rem 0.25rem;
+  padding: 0 0 0 0.875rem;
+  font-size: 0.875rem;
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+}
+
+/* Account section, under the theme toggle and set apart by a line. */
+.account {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-card);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.5rem 0.5rem;
+}
+
+.profile-name {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: var(--font-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.log-out {
+  width: calc(100% - 1.5rem);
 }
 
 .backdrop {
@@ -108,20 +141,6 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-}
-
-.add-task {
-  height: 2rem;
-  padding: 0 1.125rem;
-}
-
-.add-task app-icon {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-.add-task-label {
-  display: none;
 }
 
 /* Mobile and tablet: while the search field is open it takes the title's place. */
@@ -174,19 +193,6 @@
 
   .actions {
     gap: 0.5rem;
-  }
-
-  .add-task {
-    height: 2.5rem;
-    padding: 0 1.25rem;
-  }
-
-  .add-task app-icon {
-    display: none;
-  }
-
-  .add-task-label {
-    display: inline;
   }
 }
 

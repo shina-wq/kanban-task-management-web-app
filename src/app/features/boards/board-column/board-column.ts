@@ -1,6 +1,8 @@
 import { CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Column } from '../../../core/models/board.model';
+import { Icon } from '../../../shared/icon/icon';
 import { columnColor } from '../column-color';
 import { TaskCard } from '../task-card/task-card';
 
@@ -13,13 +15,27 @@ export interface TaskDrop {
 
 @Component({
   selector: 'app-board-column',
-  imports: [TaskCard, CdkDropList, CdkDrag, CdkDragPlaceholder],
+  imports: [RouterLink, Icon, TaskCard, CdkDropList, CdkDrag, CdkDragPlaceholder],
   template: `
-    <h2 class="header">
-      <span class="dot" [style.background-color]="dotColor()"></span>
-      <span class="name">{{ column().name }}</span>
-      <span class="count">{{ column().tasks.length }}</span>
-    </h2>
+    <div class="header">
+      <h2 class="title">
+        <span class="dot" [style.background-color]="dotColor()"></span>
+        <span class="name">{{ column().name }}</span>
+        <span class="count">{{ column().tasks.length }}</span>
+      </h2>
+
+      <!-- Opens Add Task with this column already picked (passed as navigation state). -->
+      <a
+        class="add"
+        routerLink="tasks/new"
+        [state]="{ columnId: column().id }"
+        queryParamsHandling="preserve"
+        [attr.aria-label]="'Add task to ' + column().name"
+        [title]="'Add task to ' + column().name"
+      >
+        <app-icon name="plus" />
+      </a>
+    </div>
 
     <!--
       Each column is a drop list; cdkDropListGroup on the board connects them.
@@ -60,8 +76,16 @@ export interface TaskDrop {
     .header {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 0.5rem;
-      padding: 0.25rem 0.25rem 0;
+      padding: 0 0 0 0.25rem;
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
       font-size: 0.75rem;
       font-weight: var(--font-bold);
       letter-spacing: 0.08rem;
@@ -91,6 +115,31 @@ export interface TaskDrop {
       line-height: 1.25rem;
       letter-spacing: 0;
       text-align: center;
+    }
+
+    /* Small ghost "+" button, like the board's ⋮ menu. */
+    .add {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      transition:
+        background-color var(--transition),
+        color var(--transition);
+    }
+
+    .add:hover,
+    .add:focus-visible {
+      background-color: var(--bg-hover);
+      color: var(--color-purple);
+    }
+
+    .add app-icon {
+      width: 1rem;
+      height: 1rem;
     }
 
     .tasks {

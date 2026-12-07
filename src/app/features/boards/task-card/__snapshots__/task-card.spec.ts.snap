@@ -1,0 +1,59 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`TaskCard renders the same markup as before (snapshot) 1`] = `
+<div>
+  <a
+    class="card"
+    href="/tasks/t1"
+    queryparamshandling="preserve"
+  >
+    <h3
+      class="heading-m title"
+    >
+      Build UI
+    </h3>
+    <div
+      class="progress"
+    >
+      <p
+        class="body-m subtasks"
+      >
+        1 of 2 subtasks
+      </p>
+      <div
+        aria-hidden="true"
+        class="track"
+      >
+        <span
+          class="fill"
+          style="width: 50%;"
+        />
+      </div>
+    </div>
+    
+    
+    <div
+      class="footer"
+    >
+      <app-due-date>
+        <time
+          class="due plain"
+          datetime="2099-01-15"
+        >
+          <app-icon
+            aria-hidden="true"
+            class="icon"
+            name="calendar"
+            style="--icon: url(/icons/calendar.svg);"
+          />
+          
+          
+           Due Jan 15, 2099 
+          
+        </time>
+      </app-due-date>
+    </div>
+    
+  </a>
+</div>
+`;

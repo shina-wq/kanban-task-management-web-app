@@ -10,9 +10,12 @@ export const BoardsActions = createActionGroup({
     Load: emptyProps(),
     'Load Success': props<{ boards: Board[] }>(),
     'Load Failure': props<{ error: string }>(),
-    Reset: emptyProps(),
 
-    // Boards
+    // Saving a change to the API (handled by effects)
+    'Save Success': emptyProps(),
+    'Save Failure': props<{ error: string }>(),
+
+    // Boards. Create Board is dispatched after the server has saved it (with its new id).
     'Create Board': props<{ board: Board }>(),
     'Update Board': props<{
       boardId: string;

@@ -21,10 +21,6 @@ app-theme-toggle {
   width: 100%;
 }
 
-.hint {
-  color: var(--text-secondary);
-}
-
 @media (min-width: 768px) {
   :host {
     padding: 1.5rem;

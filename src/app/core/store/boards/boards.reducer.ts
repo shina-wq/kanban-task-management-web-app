@@ -42,7 +42,10 @@ export const boardsFeature = createFeature({
       loaded: true,
       error: null,
     })),
-    on(BoardsActions.loadFailure, (state, { error }) => ({ ...state, loaded: true, error })),
+    // Retrying clears the old error so the loading indicator shows again.
+    on(BoardsActions.load, (state) => ({ ...state, error: null })),
+    // `loaded` stays as it was: guards keep waiting until a retry succeeds.
+    on(BoardsActions.loadFailure, (state, { error }) => ({ ...state, error })),
 
     on(BoardsActions.createBoard, (state, { board }) =>
       changeBoards(state, (boards) => boards.push(board)),

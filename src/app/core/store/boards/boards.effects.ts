@@ -19,12 +19,7 @@ import { findBoard } from '../../utils/boards';
 import { BoardsActions } from './boards.actions';
 import { selectBoards } from './boards.selectors';
 
-/**
- * Side effects: work outside the store (calling the boards API).
- * Each effect listens for actions and, when it has a result, dispatches a new action.
- */
-
-/** Loads the boards as soon as the app starts. */
+// Loads the boards as soon as the app starts.
 export const init = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
@@ -34,11 +29,7 @@ export const init = createEffect(
   { functional: true },
 );
 
-/**
- * Load → GET /boards → Load Success (or Load Failure).
- * exhaustMap ignores repeat Loads while one is in flight. Boards load once; the store
- * then acts as the cache, so changing pages never refetches.
- */
+// Read boards from the API.
 export const load = createEffect(
   (actions$ = inject(Actions), api = inject(BoardApiService)) =>
     actions$.pipe(
@@ -54,11 +45,7 @@ export const load = createEffect(
   { functional: true },
 );
 
-/**
- * Optimistic saving: the reducer has already changed the board on screen; this sends
- * the change to the API. Deleting a board → DELETE; any other change → PUT the whole
- * board (tasks live inside it). concatMap sends one request at a time, in order.
- */
+// Save updated boards to the API.
 export const save = createEffect(
   (actions$ = inject(Actions), store = inject(Store), api = inject(BoardApiService)) =>
     actions$.pipe(
@@ -82,7 +69,7 @@ export const save = createEffect(
   { functional: true },
 );
 
-/** Save failed → tell the user, then reload so the screen matches the server again. */
+// Shows an error and reloads boards when a save fails.
 export const saveFailure = createEffect(
   (actions$ = inject(Actions), toast = inject(ToastService)) =>
     actions$.pipe(
@@ -93,7 +80,7 @@ export const saveFailure = createEffect(
   { functional: true },
 );
 
-/** The API request for one change. */
+// The API request for one change.
 function saveRequest(
   api: BoardApiService,
   action: { type: string; boardId: string },

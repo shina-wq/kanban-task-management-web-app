@@ -6,12 +6,7 @@ import { BoardStorage } from '../../services/board-storage.service';
 import { BoardsActions } from './boards.actions';
 import { selectBoards } from './boards.selectors';
 
-/**
- * Side effects: work outside the store (reading and writing storage).
- * Each effect listens for actions and, when it has a result, dispatches a new action.
- */
-
-/** Loads the boards as soon as the app starts. */
+// Loads the boards as soon as the app starts.
 export const init = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
@@ -21,7 +16,7 @@ export const init = createEffect(
   { functional: true },
 );
 
-/** Load → read storage → Load Success (or Load Failure). */
+// Load → read storage → Load Success (or Load Failure).
 export const load = createEffect(
   (actions$ = inject(Actions), storage = inject(BoardStorage)) =>
     actions$.pipe(
@@ -36,7 +31,7 @@ export const load = createEffect(
   { functional: true },
 );
 
-/** After every change to boards, save the new state. Dispatches nothing. */
+// After every change to boards, save the new state. Dispatches nothing.
 export const save = createEffect(
   (actions$ = inject(Actions), store = inject(Store), storage = inject(BoardStorage)) =>
     actions$.pipe(
@@ -56,7 +51,7 @@ export const save = createEffect(
   { functional: true, dispatch: false },
 );
 
-/** Reset → forget saved boards → Load (which now returns the samples). */
+// Reset → forget saved boards → Load (which now returns the samples).
 export const reset = createEffect(
   (actions$ = inject(Actions), storage = inject(BoardStorage)) =>
     actions$.pipe(

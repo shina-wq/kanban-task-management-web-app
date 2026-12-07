@@ -16,7 +16,7 @@ export const init = createEffect(
   { functional: true },
 );
 
-// Load → read storage → Load Success (or Load Failure).
+// Read boards from storage.
 export const load = createEffect(
   (actions$ = inject(Actions), storage = inject(BoardStorage)) =>
     actions$.pipe(
@@ -31,7 +31,7 @@ export const load = createEffect(
   { functional: true },
 );
 
-// After every change to boards, save the new state. Dispatches nothing.
+// Save updated boards to storage.
 export const save = createEffect(
   (actions$ = inject(Actions), store = inject(Store), storage = inject(BoardStorage)) =>
     actions$.pipe(
@@ -51,7 +51,7 @@ export const save = createEffect(
   { functional: true, dispatch: false },
 );
 
-// Reset → forget saved boards → Load (which now returns the samples).
+// Clears saved boards and triggers loading again.
 export const reset = createEffect(
   (actions$ = inject(Actions), storage = inject(BoardStorage)) =>
     actions$.pipe(
